@@ -1,4 +1,4 @@
-module github.com/sensu/sensu-opentsdbh-handler
+module github.com/sensu/sensu-opentsdb-handler
 
 go 1.13
 
