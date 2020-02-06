@@ -1,1 +1,1 @@
-# {{ .Name }}
+# sensu-opentsdb-handler
