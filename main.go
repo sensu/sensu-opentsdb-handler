@@ -65,7 +65,6 @@ var (
 		PluginConfig: sensu.PluginConfig{
 			Name:     "sensu-opentsdb-handler",
 			Short:    "an opentsdb handler built for use with sensu",
-			Timeout:  10,
 			Keyspace: "sensu.io/plugins/sensu-opentsdb-handler/config",
 		},
 	}
@@ -215,13 +214,8 @@ func executeHandler(event *types.Event) error {
 }
 
 func connect() error {
-	// TODO(ccressent): do we need to divide that timeout by the number of
-	// retries? Else the handler will actually timeout after retries * timeout
-	// instead of just timeout.
-	d := net.Dialer{Timeout: time.Duration(handlerConfig.Timeout) * time.Second}
-
 	return retry.Do(func() error {
-		conn, err := d.Dial("tcp", net.JoinHostPort(handlerConfig.Host, handlerConfig.Port))
+		conn, err := net.Dial("tcp", net.JoinHostPort(handlerConfig.Host, handlerConfig.Port))
 		if err != nil {
 			return err
 		}
