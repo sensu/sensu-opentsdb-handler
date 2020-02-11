@@ -9,7 +9,7 @@ import (
 	retry "github.com/avast/retry-go"
 
 	"github.com/sensu-community/sensu-plugin-sdk/sensu"
-	"github.com/sensu/sensu-go/types"
+	corev2 "github.com/sensu/sensu-go/api/core/v2"
 )
 
 type HandlerConfig struct {
@@ -171,7 +171,7 @@ func main() {
 	handler.Execute()
 }
 
-func checkArgs(event *types.Event) error {
+func checkArgs(event *corev2.Event) error {
 	if !event.HasMetrics() {
 		return fmt.Errorf("event does not contain metrics")
 	}
@@ -195,7 +195,7 @@ func checkArgs(event *types.Event) error {
 	return nil
 }
 
-func executeHandler(event *types.Event) error {
+func executeHandler(event *corev2.Event) error {
 	if err := connect(); err != nil {
 		return err
 	}
@@ -225,7 +225,7 @@ func connect() error {
 	}, retry.Attempts(handlerConfig.Retries), retry.Delay(time.Duration(handlerConfig.RetryDelay)*time.Second))
 }
 
-func MetricPointToOpenTSDBString(point *types.MetricPoint, entityName string) string {
+func MetricPointToOpenTSDBString(point *corev2.MetricPoint, entityName string) string {
 	var name string
 
 	// Make sure the entity name we received does not have spaces in it.
@@ -256,7 +256,7 @@ func MetricPointToOpenTSDBString(point *types.MetricPoint, entityName string) st
 	// OpenTSDB demands there is at least 1 tag. If there are no tags, we force
 	// the addition of the host tag.
 	if handlerConfig.TagHost || len(point.Tags) == 0 {
-		point.Tags = MergeMetricTags(point.Tags, []*types.MetricTag{{Name: "host", Value: entityName}})
+		point.Tags = MergeMetricTags(point.Tags, []*corev2.MetricTag{{Name: "host", Value: entityName}})
 	}
 
 	tags := MetricTagsToKVString(point.Tags)
@@ -265,7 +265,7 @@ func MetricPointToOpenTSDBString(point *types.MetricPoint, entityName string) st
 
 // MetricTagSliceToKVString converts a slice of MetricTag into a space separated
 // string of key=value
-func MetricTagsToKVString(tags []*types.MetricTag) string {
+func MetricTagsToKVString(tags []*corev2.MetricTag) string {
 	ss := []string{}
 
 	for _, tag := range tags {
@@ -277,7 +277,7 @@ func MetricTagsToKVString(tags []*types.MetricTag) string {
 
 // MetricTagsToMap transforms a slice of MetricTag into an equivalent
 // map[string]string
-func MetricTagsToMap(tags []*types.MetricTag) map[string]string {
+func MetricTagsToMap(tags []*corev2.MetricTag) map[string]string {
 	m := map[string]string{}
 
 	for _, mt := range tags {
@@ -289,11 +289,11 @@ func MetricTagsToMap(tags []*types.MetricTag) map[string]string {
 
 // MapToMetricTags transforms a map[string]string into an equivalent slice of
 // MetricTag
-func MapToMetricTags(m map[string]string) []*types.MetricTag {
-	mt := []*types.MetricTag{}
+func MapToMetricTags(m map[string]string) []*corev2.MetricTag {
+	mt := []*corev2.MetricTag{}
 
 	for k, v := range m {
-		mt = append(mt, &types.MetricTag{Name: k, Value: v})
+		mt = append(mt, &corev2.MetricTag{Name: k, Value: v})
 	}
 
 	return mt
@@ -301,7 +301,7 @@ func MapToMetricTags(m map[string]string) []*types.MetricTag {
 
 // MergeMetricTags merges the two given slices of MetricTag "right into left";
 // that is the values in y take precedence over the values in x.
-func MergeMetricTags(x, y []*types.MetricTag) []*types.MetricTag {
+func MergeMetricTags(x, y []*corev2.MetricTag) []*corev2.MetricTag {
 	m := MetricTagsToMap(x)
 
 	for _, mt := range y {
