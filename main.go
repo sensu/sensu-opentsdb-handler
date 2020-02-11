@@ -228,6 +228,10 @@ func connect() error {
 func MetricPointToOpenTSDBString(point *corev2.MetricPoint, entityName string) string {
 	var name string
 
+	if point == nil {
+		return ""
+	}
+
 	// Make sure the entity name we received does not have spaces in it.
 	// If it does, transform the spaces into 'SpaceReplacement'
 	entityName = strings.ReplaceAll(entityName, " ", handlerConfig.SpaceReplacement)
