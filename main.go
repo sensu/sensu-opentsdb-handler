@@ -75,7 +75,7 @@ var (
 			Env:       "SENSU_OPENTSDB_HANDLER_HOST",
 			Argument:  "host",
 			Shorthand: "",
-			Default:   "",
+			Default:   "localhost",
 			Usage:     "OpenTSDB host to send metrics to",
 			Value:     &handlerConfig.Host,
 		},
